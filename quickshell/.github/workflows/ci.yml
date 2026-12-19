@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags-ignore: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to the same branch makes the previous run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Relative QML imports resolve
+        run: ./.github/scripts/check-qml-imports.sh
+
+      - name: Runtime state stays out of git
+        run: |
+          set -euo pipefail
+          offenders=$(git ls-files | grep -E '^(state/|unslop/|style/Colors(Light)?\.json$)' || true)
+          if [ -n "$offenders" ]; then
+            echo "these are generated at runtime and must stay untracked:" >&2
+            echo "$offenders" >&2
+            exit 1
+          fi
+          echo "ok: no runtime state tracked"
+
+      - name: shell.qml entry point is present
+        run: |
+          set -euo pipefail
+          test -f shell.qml
+          grep -q 'ShellRoot' shell.qml
+          echo "ok: shell.qml declares a ShellRoot"
+
+  qmllint:
+    name: qmllint (qt6 + quickshell)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      # qt6-declarative installs qmllint into /usr/lib/qt6/bin, not /usr/bin.
+      PATH: /usr/lib/qt6/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - name: Install Qt6 and Quickshell
+        run: |
+          set -euo pipefail
+          if [ ! -s /etc/pacman.d/gnupg/pubring.gpg ]; then
+            pacman-key --init
+            pacman-key --populate archlinux
+          fi
+          pacman -Syu --noconfirm --needed git qt6-declarative quickshell
+
+      - uses: actions/checkout@v4
+
+      # Container jobs run as a different user than the runner that wrote the
+      # checkout, so git refuses to touch the repo without this.
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: qmllint every QML file
+        run: |
+          set -euo pipefail
+          files=$(git ls-files '*.qml')
+          # Syntax errors fail the step; warnings are summarised, not fatal.
+          qmllint $files 2>&1 | tee /tmp/qmllint.log
+          echo "ok: all $(wc -w <<< "$files") QML files parse"
+          echo "warnings: $(grep -c '^Warning:' /tmp/qmllint.log || true)"

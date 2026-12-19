@@ -1,0 +1,36 @@
+# Runtime state: settings.json, notifications.json, system theme backups
+state/
+
+# matugen output (services/Matugen.qml): regenerated from the wallpaper
+style/Colors.json
+style/ColorsLight.json
+
+# Logs
+*.log
+quickshell.log
+
+# QML / Qt build & cache artifacts
+*.qmlc
+*.jsc
+.qmlcache/
+qmlcache/
+
+# Local machine overrides
+*.local.qml
+local.conf
+
+# Editor / tooling
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.envrc
+.direnv/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# unslop audit screenshots
+unslop/

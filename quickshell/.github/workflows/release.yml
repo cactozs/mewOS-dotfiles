@@ -1,0 +1,62 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to package (defaults to the tag or latest tag in history)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: package config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Static checks
+        run: ./.github/scripts/check-qml-imports.sh
+
+      - name: Resolve version
+        id: version
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag }}"
+          if [ -z "$tag" ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              tag="${GITHUB_REF_NAME}"
+            else
+              tag=$(git describe --tags --always)
+            fi
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "packaging ${tag}"
+
+      - name: Build archive
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          name="mew-aqua-${TAG}"
+          # git archive only includes tracked files, so state/ and the
+          # generated palettes never end up in a release.
+          git archive --format=tar.gz --prefix="${name}/" -o "${name}.tar.gz" HEAD
+          sha256sum "${name}.tar.gz" > "${name}.tar.gz.sha256"
+          ls -l "${name}.tar.gz" "${name}.tar.gz.sha256"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          files: |
+            mew-aqua-*.tar.gz
+            mew-aqua-*.tar.gz.sha256
+          generate_release_notes: true

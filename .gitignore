@@ -1,0 +1,19 @@
+# nix build output
+/result
+/result-*
+
+# backups
+*.hm-backup
+*.pre-mewos-backup
+
+# quickshell runtime state & generated palette
+quickshell/state/
+quickshell/style/Colors.json
+quickshell/style/ColorsLight.json
+
+# editor / direnv noise
+.direnv/
+*.swp
+*~
+.DS_Store
+Thumbs.db

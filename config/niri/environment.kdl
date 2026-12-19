@@ -1,0 +1,6 @@
+// Session env lives in NixOS now: qt.enable + qt.platformTheme = "qt5ct"
+// (modules/desktop.nix) sets QT_QPA_PLATFORMTHEME for Qt5 and Qt6 apps, and
+// GTK reads ~/.config/gtk-3.0/settings.ini + gtk.css written by SystemTheme.
+// The old GTK_THEME "Ember" pointed at a theme that is not installed.
+environment {
+}

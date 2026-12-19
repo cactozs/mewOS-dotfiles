@@ -1,0 +1,10 @@
+# Light (day theme) pass for mew.aqua: same roles, light scheme.
+
+[config]
+prefer = "closest-to-fallback"
+fallback_color = "#3fd0d4"
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/ColorsLight.json'
+output_path = '~/.config/quickshell/style/ColorsLight.json'
+type = "SchemeContent"

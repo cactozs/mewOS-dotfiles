@@ -1,0 +1,13 @@
+include "input.kdl"
+include "environment.kdl"
+include "output.kdl"
+include "layout.kdl"
+include "autostart.kdl"
+include "animations.kdl"
+include "window-rules.kdl"
+include "keybinds.kdl"
+
+include "small.kdl"
+
+// Quickshell: border/focus-ring colors and blur source (generated).
+include "quickshell.kdl"

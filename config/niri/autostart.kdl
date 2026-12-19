@@ -1,0 +1,10 @@
+// spawn-at-startup "waybar"  // replaced by the Quickshell bar
+spawn-at-startup "awww-daemon"
+spawn-at-startup "sh" "-c" "wl-paste --type text --watch cliphist store"
+spawn-at-startup "sh" "-c" "wl-paste --type image --watch cliphist store"
+spawn-at-startup "quickshell"
+
+// polkit agent: started by systemd-xdg-autostart-generator from
+// /etc/profiles/per-user/cactoz/etc/xdg/autostart/polkit-gnome-authentication-agent-1.desktop.
+// No spawn here: ~/.nix-profile has no libexec, that path never existed.
+

@@ -1,0 +1,8 @@
+# nixos-rebuild build output
+/result
+/result-*
+# home-manager backup copies
+*.hm-backup
+# editor / direnv noise
+.direnv/
+*.swp

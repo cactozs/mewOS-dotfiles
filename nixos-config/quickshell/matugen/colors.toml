@@ -1,0 +1,16 @@
+# Dark pass for mew.aqua.
+#
+# No [config.wallpaper] on purpose: the shell applies the wallpaper itself
+# (services/Wallpaper.qml) so per-output picks keep working. matugen only
+# generates colors here and writes them where the shell watches for them.
+
+[config]
+# Which source color to pick when a wallpaper has several good ones.
+# Must be set: without it matugen refuses to guess when no terminal is attached.
+prefer = "closest-to-fallback"
+fallback_color = "#3fd0d4"
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/Colors.json'
+output_path = '~/.config/quickshell/style/Colors.json'
+type = "SchemeContent"
