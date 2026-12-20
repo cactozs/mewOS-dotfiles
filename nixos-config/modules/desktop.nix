@@ -21,15 +21,20 @@
   # AMD Radeon 680M (Rembrandt) iGPU.
   hardware.graphics = {
     enable = true;
-    # 32-bit drivers are only needed for 32-bit games (Steam/Proton). They cost
-    # ~840 MiB of nvidia lib32 that is otherwise unused: turn this back on if
-    # you install Steam.
-    enable32Bit = false;
+    # 32-bit drivers for 32-bit games (Steam/Proton). They cost ~840 MiB of
+    # nvidia lib32; programs.steam.enable below forces this on anyway.
+    enable32Bit = true;
     extraPackages = with pkgs; [
       libva
       libvdpau-va-gl
     ];
   };
+
+  # ---------------------------------------------------------------------- steam
+  # Steam + Proton. The module adds the 32-bit graphics libs, the steam-hardware
+  # udev rules and 32-bit pipewire/alsa support by itself. NVIDIA side: launch
+  # games on the dGPU with `nvidia-offload steam` (modules/nvidia.nix).
+  programs.steam.enable = true;
 
   # ------------------------------------------------------------ display manager
   services.displayManager = {

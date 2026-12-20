@@ -44,6 +44,8 @@
       brightnessctl
       jq
       imagemagick
+      # OCR for circle-to-search in the shell, Russian + English.
+      (tesseract.override { enableLanguages = [ "eng" "rus" ]; })
       pulseaudio # only for pactl, used by the sound page
       wlsunset
       polkit_gnome
